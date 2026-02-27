@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>IFTAR 2026 - Check-In</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#111827;min-height:100vh;padding:16px}
+    .container{max-width:600px;margin:0 auto}
+    .header{background:#047857;color:#fff;padding:16px 20px;border-radius:8px 8px 0 0;text-align:center}
+    .header h1{font-size:20px;margin-bottom:2px}
+    .header p{font-size:12px;opacity:.85}
+    .sw{background:#1a1a1a;padding:16px;border-radius:0 0 8px 8px}
+    .ss{display:flex;flex-direction:column;align-items:center;padding:40px 20px;text-align:center}
+    .ss p{color:#9ca3af;font-size:13px;margin-bottom:20px;line-height:1.5}
+    .sb{background:#047857;color:#fff;border:none;padding:16px 48px;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+    .sb:active{background:#065f46}
+    .sb:disabled{background:#6b7280;cursor:wait}
+    #reader{width:100%;border-radius:8px;overflow:hidden;border:4px solid #374151;transition:border-color .3s,box-shadow .3s}
+    #reader.detecting{border-color:#10b981;box-shadow:0 0 0 5px rgba(16,185,129,.35)}
+    #reader.result-green{border-color:#10b981;box-shadow:0 0 0 5px rgba(16,185,129,.4)}
+    #reader.result-amber{border-color:#f59e0b;box-shadow:0 0 0 5px rgba(245,158,11,.4)}
+    #reader.result-blue{border-color:#3b82f6;box-shadow:0 0 0 5px rgba(59,130,246,.4)}
+    #reader.result-red{border-color:#ef4444;box-shadow:0 0 0 5px rgba(239,68,68,.4)}
+    #reader img[alt="Info icon"],#reader__header_message,#reader__dashboard_section_swaplink,#reader__status_span{display:none!important}
+    #reader__dashboard{padding:6px!important}
+    #reader__dashboard_section_csr select{padding:6px;border-radius:4px;font-size:12px;background:#1f2937;color:#d1d5db;border:1px solid #374151}
+    .st{text-align:center;padding:10px 0 4px;font-size:13px;font-weight:600;color:#6b7280;min-height:30px}
+    .st.on{color:#10b981}
+    .ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:20px}
+    .ov.show{display:flex}
+    .pp{background:#fff;border-radius:12px;padding:24px 20px;width:100%;max-width:420px;text-align:center;animation:pop .2s ease;max-height:90vh;overflow-y:auto}
+    @keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+    .pp h2{font-size:20px;margin-bottom:12px}
+    .pp.success h2{color:#047857}
+    .pp.error h2{color:#991b1b}
+    .pp.already h2{color:#92400e}
+    .pp.view h2{color:#1d4ed8}
+    .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:10px;text-transform:uppercase}
+    .bg{background:#d1fae5;color:#047857}
+    .bb{background:#dbeafe;color:#1d4ed8}
+    .gd{background:#f9fafb;border-radius:8px;padding:12px 16px;margin:10px 0;text-align:left}
+    .gd div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e5e7eb;font-size:14px}
+    .gd div:last-child{border-bottom:none}
+    .gd .l{color:#6b7280;font-weight:600;min-width:80px}
+    .gd .v{color:#111827;font-weight:600;text-align:right}
+    .dv{border:none;border-top:1px solid #e5e7eb;margin:14px 0}
+    .btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;font-family:inherit}
+    .bg2{background:#047857;color:#fff}
+    .bg2:hover{background:#065f46}
+    .gy{background:#e5e7eb;color:#374151}
+    .gy:hover{background:#d1d5db}
+    .af{text-align:left;margin-top:8px}
+    .af label{display:block;font-weight:600;color:#047857;margin-bottom:4px;font-size:13px;margin-top:10px}
+    .af input,.af select{width:100%;padding:10px 12px;border:2px solid #d1d5db;border-radius:6px;font-size:14px;font-family:inherit}
+    .af input:focus,.af select:focus{outline:none;border-color:#047857}
+    .spw{padding:24px 0}
+    .spin{border:3px solid #e5e7eb;border-top:3px solid #047857;border-radius:50%;width:42px;height:42px;animation:sp 1s linear infinite;margin:0 auto 12px}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .footer{text-align:center;color:#6b7280;font-size:11px;margin-top:14px}
+    .conn{text-align:center;padding:6px;font-size:11px;border-radius:4px;margin-bottom:8px}
+    .conn.ok{background:#d1fae5;color:#047857}
+    .conn.fail{background:#fee2e2;color:#991b1b}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>IFTAR 2026 — CHECK-IN</h1><p>USJ × ULS — Phoenicia Hotel Beirut</p></div>
+  <div class="sw">
+    <div id="connStatus" class="conn" style="display:none"></div>
+    <div id="startScreen" class="ss">
+      <p>Tap below to activate camera scanner.<br>Allow camera access when prompted.</p>
+      <button class="sb" id="startBtn" onclick="initScanner()">Start Scanner</button>
+    </div>
+    <div id="scannerArea" style="display:none">
+      <div id="reader"></div>
+      <div class="st" id="scanStatus">Starting camera...</div>
+    </div>
+  </div>
+  <div class="footer">Powered by Ali Sheib</div>
+</div>
+<div class="ov" id="overlay"><div class="pp" id="popup"><div id="pc"></div></div></div>
+
+<script>
+// ============================================================
+// CONFIG — Your deployed Apps Script URL (UPDATE THIS after deploying)
+// ============================================================
+var API_URL = 'https://script.google.com/macros/s/AKfycbzf_Sk9UbfbXwotv5kiRzV0F0V2R-qdMnUAVHhPssGXMFH-Qm6OVdDjnU_Rh9kkX-k-hg/exec';
+
+var scanner = null, processing = false;
+
+// ============================================================
+// API call helper — JSONP to avoid CORS
+// ============================================================
+function apiCall(params) {
+  return new Promise(function(resolve, reject) {
+    var cbName = '_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    var timeout = setTimeout(function() {
+      delete window[cbName];
+      var s = document.getElementById(cbName);
+      if (s) s.remove();
+      reject(new Error('Request timed out. Check your connection.'));
+    }, 30000);
+
+    window[cbName] = function(data) {
+      clearTimeout(timeout);
+      delete window[cbName];
+      var s = document.getElementById(cbName);
+      if (s) s.remove();
+      resolve(data);
+    };
+
+    var qs = 'callback=' + cbName;
+    for (var k in params) {
+      if (params.hasOwnProperty(k)) {
+        qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      }
+    }
+
+    var s = document.createElement('script');
+    s.id = cbName;
+    s.src = API_URL + '?' + qs;
+    s.onerror = function() {
+      clearTimeout(timeout);
+      delete window[cbName];
+      s.remove();
+      reject(new Error('Network error. Check your connection.'));
+    };
+    document.body.appendChild(s);
+  });
+}
+
+// ============================================================
+// Connection test on load
+// ============================================================
+window.addEventListener('load', function() {
+  var cs = document.getElementById('connStatus');
+  cs.style.display = 'block';
+  cs.textContent = 'Testing connection to server...';
+  cs.className = 'conn';
+  apiCall({ action: 'lookup', barcodeId: 'CONNECTION_TEST' }).then(function() {
+    cs.textContent = 'Connected to server';
+    cs.className = 'conn ok';
+    setTimeout(function() { cs.style.display = 'none'; }, 2000);
+  }).catch(function() {
+    cs.textContent = 'Cannot reach server — check URL or deployment';
+    cs.className = 'conn fail';
+  });
+});
+
+// ============================================================
+// Scanner
+// ============================================================
+function initScanner() {
+  var b = document.getElementById('startBtn');
+  b.textContent = 'Starting...'; b.disabled = true;
+  Html5Qrcode.getCameras().then(function(d) {
+    if (!d || !d.length) { b.textContent = 'Start Scanner'; b.disabled = false; alert('No cameras found.'); return; }
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('scannerArea').style.display = 'block';
+    scanner = new Html5Qrcode('reader');
+    var cfg = { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0, disableFlip: false };
+    scanner.start({ facingMode: 'environment' }, cfg, onScan, function() {})
+      .then(function() { setSt('Align QR code within the frame', false); })
+      .catch(function() {
+        scanner.start(d[0].id, cfg, onScan, function() {})
+          .then(function() { setSt('Align QR code within the frame', false); })
+          .catch(function() { setSt('Camera failed. Check permissions.', false); });
+      });
+  }).catch(function() {
+    b.textContent = 'Start Scanner'; b.disabled = false;
+    alert('Camera access denied.\n\nTo fix:\n• Chrome: Tap lock icon in address bar > Permissions > Camera > Allow\n• Safari: Settings > Safari > Camera > Allow\n\nThen reload.');
+  });
+}
+
+function onScan(t) {
+  if (processing) return;
+  processing = true;
+  setB('detecting');
+  setSt('QR detected...', true);
+  showLoad();
+  apiCall({ action: 'lookup', barcodeId: t }).then(handleL).catch(function(e) { showErr(e.message); });
+}
+
+function handleL(r) {
+  if (r.notFound) { setB('result-red'); showNF(); }
+  else if (!r.success) { setB('result-red'); showErr(r.message || 'Error'); }
+  else if (r.alreadyCheckedIn) {
+    setB('result-amber');
+    showP('already', '<span class="badge bg">ALREADY CHECKED IN</span><h2>Already Checked In</h2>' + gH(r.guest, true) + '<button class="btn bg2" onclick="closeP()">OK — Scan Next</button>');
+  } else {
+    setB('result-blue');
+    var g = r.guest;
+    showP('view', '<span class="badge bb">NOT YET CHECKED IN</span><h2>Guest Found</h2>' + gH(g, false) + '<hr class="dv"><button class="btn bg2" onclick="doCI(\'' + esc(g.barcodeId) + '\')">Check In This Guest</button><button class="btn gy" onclick="closeP()">Cancel</button>');
+  }
+}
+
+function doCI(b) {
+  showLoad();
+  apiCall({ action: 'checkin', barcodeId: b }).then(handleCI).catch(function(e) { showErr(e.message); });
+}
+
+function handleCI(r) {
+  if (r.success) {
+    setB('result-green');
+    showP('success', '<span class="badge bg">CHECKED IN</span><h2>Check-In Successful</h2>' + gH(r.guest, true) + '<button class="btn bg2" onclick="closeP()">Scan Next</button>');
+  } else if (r.alreadyCheckedIn) {
+    setB('result-amber');
+    showP('already', '<span class="badge bg">ALREADY CHECKED IN</span><h2>Already Checked In</h2>' + gH(r.guest, false) + '<button class="btn bg2" onclick="closeP()">OK</button>');
+  } else { setB('result-red'); showErr(r.message || 'Failed.'); }
+}
+
+function showNF() {
+  showP('error',
+    '<h2>Not Found</h2><p style="color:#6b7280;font-size:14px;margin-bottom:10px">QR not in system. Add manually:</p>' +
+    '<div class="af">' +
+      '<label>Registered Under</label><select id="nt"><option value="USJ">USJ</option><option value="ULS">ULS</option></select>' +
+      '<label>University</label><select id="nu"><option value="USJ">USJ</option><option value="ULS">ULS</option><option value="LAU">LAU</option><option value="AUB">AUB</option><option value="LU">LU</option></select>' +
+      '<label>Ticket #</label><input type="text" id="nk" placeholder="Numbers only" inputmode="numeric">' +
+      '<label>Full Name</label><input type="text" id="nn" placeholder="Full name">' +
+      '<label>Phone</label><input type="tel" id="np" placeholder="+961 12345678">' +
+      '<label>Amount (USD)</label><input type="text" id="na" placeholder="100">' +
+    '</div>' +
+    '<button class="btn bg2" style="margin-top:14px" onclick="subN()">Add & Check In</button>' +
+    '<button class="btn gy" onclick="closeP()">Cancel</button>');
+}
+
+function subN() {
+  var tv = document.getElementById('nk').value.trim();
+  if (tv && !/^\d+$/.test(tv)) { alert('Numbers only.'); return; }
+  var d = {
+    action: 'register', tab: document.getElementById('nt').value,
+    university: document.getElementById('nu').value,
+    name: document.getElementById('nn').value.trim(),
+    phone: document.getElementById('np').value.trim(),
+    table: 'Pending', amount: document.getElementById('na').value.trim(), ticketNum: tv
+  };
+  if (!d.name || !d.phone || !d.amount || !d.ticketNum) { alert('Fill all fields.'); return; }
+  showLoad();
+  apiCall(d).then(function(r) {
+    if (r.success) doCI(r.barcodeId);
+    else showErr(r.message || 'Failed.');
+  }).catch(function(e) { showErr(e.message); });
+}
+
+// ============================================================
+// UI Helpers
+// ============================================================
+function gH(g, t) {
+  var h = '<div class="gd">' +
+    '<div><span class="l">Ticket #</span><span class="v" style="color:#5b21b6;font-weight:700">' + (g.ticketNum || '—') + '</span></div>' +
+    '<div><span class="l">Name</span><span class="v">' + g.name + '</span></div>' +
+    '<div><span class="l">Phone</span><span class="v">' + g.phone + '</span></div>' +
+    '<div><span class="l">Table</span><span class="v">' + (g.table || 'Pending') + '</span></div>' +
+    '<div><span class="l">University</span><span class="v">' + g.university + '</span></div>' +
+    '<div><span class="l">Under</span><span class="v">' + (g.registeredUnder || '—') + '</span></div>';
+  if (t && g.checkInTime) h += '<div><span class="l">Time</span><span class="v">' + g.checkInTime + '</span></div>';
+  return h + '</div>';
+}
+
+function showLoad() { showP('', '<div class="spw"><div class="spin"></div><p style="color:#047857;font-weight:600">Processing...</p></div>'); }
+function showErr(m) { showP('error', '<h2>Error</h2><p style="color:#991b1b;font-size:14px;margin-bottom:14px">' + m + '</p><button class="btn bg2" onclick="closeP()">Try Again</button>'); }
+function showP(c, h) { document.getElementById('popup').className = 'pp ' + c; document.getElementById('pc').innerHTML = h; document.getElementById('overlay').classList.add('show'); }
+function closeP() { document.getElementById('overlay').classList.remove('show'); setB(''); processing = false; setSt('Align QR code within the frame', false); }
+function setB(c) { document.getElementById('reader').className = c || ''; }
+function setSt(m, a) { var el = document.getElementById('scanStatus'); if (el) { el.textContent = m; el.className = 'st' + (a ? ' on' : ''); } }
+function esc(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+</script>
+</body>
+</html>
